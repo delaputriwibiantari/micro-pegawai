@@ -57,8 +57,21 @@
                                     <span class="required">Kata Sandi</span>
                                 </label>
                                 <div class="position-relative mb-2">
-                                    <input class="form-control bg-transparent @error('password') is-invalid @enderror"
-                                        type="password" name="password" placeholder="Masukkan kata sandi">
+                                    <input
+                                        id="password"
+                                        class="form-control bg-transparent pe-10 @error('password') is-invalid @enderror"
+                                        type="password"
+                                        name="password"
+                                        placeholder="Masukkan kata sandi" >
+
+                                    <!-- ICON MATA -->
+                                    <span
+                                        onclick="togglePassword()"
+                                        class="position-absolute top-50 end-0 translate-middle-y me-4 cursor-pointer"
+                                    >
+                                        <i id="eyeIcon" class="bi bi-eye fs-4"></i>
+                                    </span>
+
                                     @error('password')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -104,32 +117,57 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {
+
+    /* ===============================
+       COUNTDOWN LOCK LOGIN
+    =============================== */
     const countdownEl = document.getElementById('countdown');
     const btnLogin = document.getElementById('kt_sign_in_submit');
-    if (!countdownEl) return;
 
-    let remaining = parseInt(countdownEl.dataset.seconds);
+    if (countdownEl && btnLogin) {
+        let remaining = parseInt(countdownEl.dataset.seconds);
 
-    // Disable tombol login selama terkunci
-    btnLogin.disabled = true;
+        // Disable tombol login selama terkunci
+        btnLogin.disabled = true;
 
-    const updateTimer = () => {
-        const minutes = Math.floor(remaining / 60);
-        const seconds = remaining % 60;
-        countdownEl.textContent = ` (${minutes}:${seconds.toString().padStart(2, '0')})`;
+        const updateTimer = () => {
+            const minutes = Math.floor(remaining / 60);
+            const seconds = remaining % 60;
+            countdownEl.textContent = ` (${minutes}:${seconds.toString().padStart(2, '0')})`;
 
-        if (remaining <= 0) {
-            btnLogin.disabled = false;
-            window.location.reload(); // refresh agar bisa login lagi
+            if (remaining <= 0) {
+                btnLogin.disabled = false;
+                window.location.reload();
+            } else {
+                remaining--;
+                setTimeout(updateTimer, 1000);
+            }
+        };
+
+        updateTimer();
+    }
+
+    /* ===============================
+       TOGGLE SHOW / HIDE PASSWORD
+    =============================== */
+    window.togglePassword = function () {
+        const input = document.getElementById("password");
+        const icon = document.getElementById("eyeIcon");
+
+        if (!input || !icon) return;
+
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.replace("bi-eye", "bi-eye-slash");
         } else {
-            remaining--;
-            setTimeout(updateTimer, 1000);
+            input.type = "password";
+            icon.classList.replace("bi-eye-slash", "bi-eye");
         }
     };
 
-    updateTimer();
 });
 </script>
+
 
 </body>
 
